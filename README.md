@@ -1,6 +1,6 @@
 # Northview Spring Picker
 
-Field tool for picking a replacement 2″ torsion spring pair from truck inventory, given door height, door weight and track type.
+Field tool for picking a replacement 2″ torsion spring pair from truck inventory, given door height (6′0″–10′0″), door weight and track type.
 
 - **Live:** https://northviewdoorsystems.github.io/springs/
 - **Hosting:** GitHub Pages, deploy from branch `main`, folder `/ (root)`
@@ -17,20 +17,18 @@ No build step, no sign-in, no external data. Fonts load from Google Fonts and fa
 
 ## How it picks
 
-Pair lift = (IPPT × 2 × turns) ÷ HMA. The pick is the pair whose lift is closest to door weight.
+Pair lift = (IPPT × 2 × turns) ÷ HMA. The pick is the pair whose lift is closest to door weight. Heights 6′0″–10′0″ in 3″ steps.
 
 - **IPPT, dimensions, cycle ratings:** Northview Torsion Spring Reference (Updated 11/2026). Mixed pairs use the average IPPT of the two springs, as on the chart.
-- **Turns (Northview field values):** door height in feet + ¾ (15″ radius), + ½ (12″), + ¼ (low headroom), rounded to the nearest quarter turn. 7′ = 7¾ / 7½ / 7¼; 8′ = 8¾ / 8½ / 8¼. Published values (SSC 7.9 / 8.9) can't be wound in practice. Lift is computed at the turns actually wound.
-- **HMA (cable lift radius):** from the Canimex/Action D400-96 standard-lift drum table (multiplier × turns for the height and track, ≈2.27″). Effective multiplier = HMA ÷ field turns.
-- **Low headroom** assumes front-mount double track on standard 4″ drums. Not valid for rear-mount or low-headroom drums.
-- **Cycles** are the chart's ratings (which assume SSC turns 7.9 / 8.9) interpolated by turns.
-
-## Known data issues
-
-- The printed chart's 8′ column uses a 0.2500 multiplier. At 8¾ field turns this tool's 15″ multiplier is 0.2594, so 8′ lifts read about 3–4% below the printed chart.
-- Gold (High Cycle) is identical to standard Gold on the chart. Confirm before relying on it.
+- **Drums:** 4″ standard-lift. Up to 8′2″: Canimex/Action D400-96 (400-8, HMA ≈2.27″). 8′3″–10′0″: D400-144 (400-12, HMA ≈2.29″). HMA = table multiplier × table turns for the height and track.
+- **Turns to wind:** published turns for the height and track (Canimex/Action tables), rounded to the nearest quarter turn. 7′ = 8 / 7½ / 7¼ (15″ / 12″ / low headroom); 8′ = 8¾ / 8½ / 8; 10′ = 10½ / 10¼ / 10. Lift is computed at the turns actually wound (effective multiplier = HMA ÷ turns).
+- **Low headroom** assumes front-mount double track on standard drums. Not valid for rear-mount or low-headroom drums.
+- **Cycles:** the chart rates each spring at 7′ and 8′ (SSC turns 7.9 / 8.9). Stress is proportional to turns, so cycles are fit as cycles ∝ turns^−k through those two ratings, per spring. Below 7.9 turns the tool shows "> 7′ rating"; past 8.9 turns values are extrapolations, marked "est.". Under 10,000 shows in amber.
+- **Wound length** = free length + turns × wire diameter, per spring (DDM).
+- **Narrowest door that fits:** Σ over both springs of (free length + turns × wire diameter + 2.25″ cones) + allowance for drums, bearing plates, center bracket and clearance: `ALLOW` = 4″ (400-8) / 6″ (400-12), rounded up to the inch. The allowance is an estimate; tune `ALLOW` in `index.html` if field experience says otherwise.
+- **Gold** is one spring sold with a standard (5-yr) or high-cycle (10-yr) warranty; it appears in both inventories.
 
 ## Updating
 
-- **Spring inventory changes:** edit the `S` array in `index.html` (name, colors, dimensions, IPPT per spring, cycles @ 7′, cycles @ 8′, high-cycle flag). Keep it in step with the printed reference chart.
+- **Spring inventory changes:** edit the `S` array in `index.html` (name, colors, dimensions, IPPT per spring, cycles @ 7′, cycles @ 8′, inventory flag: 0 standard, 1 high cycle, 2 both). The dimensions string must keep the `2 × .234 × 30` / `1 × … + 1 × …` format; door width and wound length are parsed from it. Keep it in step with the printed reference chart.
 - **Deploy:** upload the changed file to `main`. Pages republishes in about a minute. On the iPhone, close and reopen the home-screen app.
